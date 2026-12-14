@@ -1,0 +1,41 @@
+.tabs{gap:4px;padding-inline:14px}
+.tabs button{white-space:nowrap}
+.process-link{padding:5px 0;border:0;background:none;font-size:11px;color:#236b64}
+.process-link:hover{text-decoration:underline}
+#process-panel{font-size:12px;color:#405b58;overflow-wrap:anywhere;line-height:1.6}
+#process-job{width:100%;max-width:100%;font-size:12px;margin-bottom:12px;background:#f6f9f7}
+#process-report h3{font-size:14px;color:#223f3d;margin:16px 0 6px}
+.process-pair,.usage-title,.token-key{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px}
+.process-pair strong{font-weight:500;font-variant-numeric:tabular-nums}
+.process-request{font-size:11px;color:#71847e;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:6px 0 14px}
+.process-summary,.process-steps p{font-size:11px;line-height:1.65;margin:3px 0 10px}
+.process-live{padding:9px 10px;background:#e6f4ed;border-radius:6px;color:#21655f;font-size:11px}
+.section-preview,.token-card{border:1px solid #dbe8e2;border-radius:10px;padding:12px;margin:12px 0;background:#f8fbf9}
+.section-preview svg{width:100%;display:block;margin:9px 0;background-image:radial-gradient(#d0e2dd .85px,transparent .85px);background-size:10px 10px}
+.section-preview input{width:100%;accent-color:#2f766c;display:block;margin:6px 0}
+.section-reading{font:11px/1.6 Consolas,monospace;color:#3c6e69}
+.process-steps{padding-left:0;list-style:none;counter-reset:step;margin:18px 0}
+.process-steps li{position:relative;padding:0 0 12px 22px;margin-left:8px;border-left:1px solid #bcd4ca;counter-increment:step}
+.process-steps li:last-child{border-color:transparent;padding-bottom:0}
+.process-steps li::before{content:counter(step);position:absolute;top:0;left:-10px;width:19px;height:19px;background:#deeee7;border-radius:50%;font-size:10px;line-height:19px;text-align:center;color:#205e56}
+.process-steps strong{font-weight:600}
+.process-steps p{color:#647871;margin-bottom:0}
+.design-params summary{margin:8px 0}
+.usage-details{margin:8px 0 0;color:var(--teal)}
+.section-preview small{font-size:10px;color:#627973}
+.usage-title{font-size:12px}
+.usage-title strong{font-size:20px;color:#194e49;font-variant-numeric:tabular-nums}
+.usage-split{margin:7px 0;height:7px;border-radius:6px;overflow:hidden;background:#347d72}
+.usage-split div{height:100%;background:#c98c4a}
+.token-key{margin-bottom:10px}
+.token-key>*:before{content:'';display:inline-block;margin-right:5px;height:7px;width:7px;border-radius:50%;background:#c98c4a}
+.token-key strong:before{background:#347d72}
+.usage-call{margin-top:10px;padding-top:10px;border-top:1px solid #deebe5}
+.usage-call progress{width:calc(100% - 62px);height:6px;accent-color:#377d73;margin-right:8px;vertical-align:middle}
+.usage-call small:first-of-type{display:block;margin:4px 0}
+.token-card small{font-size:10px;color:#54706b;font-variant-numeric:tabular-nums}
+.call-error,.repair-note{margin:7px 0;padding:8px;border-radius:6px;font-size:11px;line-height:1.65}
+.call-error{color:#955332;background:#fcf0e9}
+.repair-note{color:#41635d;background:#e8f1ed}
+@media(max-width:1100px){.tabs{padding-inline:10px;gap:3px}.tabs button{font-size:11px}}
+@media(max-width:820px){#process-panel{max-height:none}}

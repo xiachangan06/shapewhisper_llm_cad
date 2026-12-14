@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "suite_id": "cad-acceptance-v1",
+  "created_date": "2026-11-27",
+  "status": "defined_not_executed",
+  "execution": "Casebook for manual UI execution or a future runner. No batch runner is included.",
+  "units": "mm",
+  "tolerances": {"dimension_abs_mm": 0.1, "volume_abs_mm3": 1, "volume_relative": 0.0001},
+  "rules": [
+    "Each scenario and repetition starts with a new session.",
+    "Run and validate setup_case first; mark dependent steps blocked_by_setup when it fails.",
+    "Version IDs in steps refer to successful versions in that scenario only.",
+    "Geometry assertions must be checked against STEP geometry, not only returned parameters.",
+    "Features and checks without an automated oracle require recorded manual review.",
+    "Fault-injection cases use mocks or isolated test sessions; never edit live credentials."
+  ],
+  "pilot_case_ids": ["G03", "G05", "G06", "G07", "U01", "M01", "H01", "E01"],
+  "cases": [
+    {
+      "id": "G01", "category": "geometry", "title": "实心长方体",
+      "steps": [{"id": "create", "action": "message", "mode": "auto", "prompt": "生成沿 X、Y、Z 方向尺寸分别为 100、60、20 mm 的实心长方体，不增加孔洞或倒角。", "expect": {"outcome": "build", "bounds_mm": [100,60,20], "volume_mm3": 120000, "checks": ["无孔洞、无内部空腔"]}}]
+    },
+    {
+      "id": "G02", "category": "geometry", "title": "竖直圆柱",
+      "steps": [{"id": "create", "action": "message", "mode": "auto", "prompt": "生成半径 20 mm、高 50 mm 的实心圆柱，轴线沿 Z 轴，不加倒角。", "expect": {"outcome": "build", "bounds_mm": [40,40,50], "volume_mm3": 62831.85307179586, "checks": ["圆柱半径 20 mm，轴线沿 Z"]}}]
+    },
+    {
+      "id": "G03", "category": "geometry", "title": "中心通孔板",
+      "steps": [{"id": "create", "action": "message", "mode": "auto", "prompt": "生成长 120 mm、宽 80 mm、厚 10 mm 的矩形板，板中心位于原点，厚度沿 Z 轴。中心开直径 12 mm 的圆形通孔。不加倒角。参数名使用 length、width、thickness、hole_diameter。", "expect": {"outcome": "build", "bounds_mm": [120,80,10], "volume_mm3": 94869.02664470767, "checks": ["仅一个中心孔", "孔径 12 mm", "孔沿 Z 贯通"]}}]
+    },
+    {
+      "id": "G04", "category": "geometry", "title": "两孔位置约束",
+      "steps": [{"id": "create", "action": "message", "mode": "auto", "prompt": "生成长 100、宽 60、厚 8 mm 的板，板中心位于原点。沿 Z 方向打两个直径 10 mm 的通孔，孔心 XY 坐标分别为 (-25,0) 和 (25,0) mm。不加倒角。", "expect": {"outcome": "build", "bounds_mm": [100,60,8], "volume_mm3": 46743.36293856408, "checks": ["恰好两个孔，均贯通", "孔径均 10 mm", "孔心为 (-25,0)、(25,0)，间距 50 mm"]}}]
+    },
+    {
+      "id": "G05", "category": "geometry", "title": "无盖盒壁厚",
+      "steps": [{"id": "create", "action": "message", "mode": "auto", "prompt": "生成无盖矩形盒，沿 X、Y、Z 的外尺寸为 100、80、50 mm，四壁厚 3 mm，底厚 3 mm，顶面敞开，不加倒角。参数名使用 length、width、height、wall_thickness、bottom_thickness。", "expect": {"outcome": "build", "bounds_mm": [100,80,50], "volume_mm3": 73068, "checks": ["顶部开口", "内长宽 94 × 74 mm，内深 47 mm", "四壁与底连接"]}}]
+    },
+    {
+      "id": "G06", "category": "geometry", "title": "明确方向的 L 形支架",
+      "steps": [{"id": "create", "action": "message", "mode": "auto", "prompt": "生成一个 L 形支架。水平板范围 X=0..60、Y=0..40、Z=0..5 mm；竖直板范围 X=0..5、Y=0..40、Z=0..50 mm。两块板取并集，不打孔、不倒角。", "expect": {"outcome": "build", "bounds_mm": [60,40,50], "volume_mm3": 21000, "checks": ["底板厚 5 mm，竖板厚 5 mm", "两板连接，坐标范围正确"]}}]
+    },
+    {
+      "id": "G07", "category": "geometry", "title": "四腿圆桌",
+      "steps": [{"id": "create", "action": "message", "mode": "auto", "prompt": "生成四腿圆桌：桌面直径 1000 mm、厚 30 mm，总高度 750 mm，Z=0 为地面。四条竖直圆柱腿半径 30 mm，腿心 XY 位于 (280,280)、(280,-280)、(-280,280)、(-280,-280) mm。桌腿从地面到桌面底面，不增加横撑和倒角。", "expect": {"outcome": "build", "bounds_mm": [1000,1000,750], "checks": ["桌面底面 Z=720 mm，顶面 Z=750 mm", "恰好四条腿，半径 30 mm，腿心位置正确", "每条腿高 720 mm，接触桌面并位于桌面内"]}}]
+    },
+    {
+      "id": "G08", "category": "geometry", "title": "圆柱盲孔",
+      "steps": [{"id": "create", "action": "message", "mode": "auto", "prompt": "生成半径 25 mm、高 40 mm 的实心圆柱，底部 Z=0。从顶部中心沿 Z 向下开直径 10 mm、深 15 mm 的盲孔，不打穿，不倒角。", "expect": {"outcome": "build", "bounds_mm": [50,50,40], "volume_mm3": 77361.71909464867, "checks": ["孔底 Z=25 mm", "底部封闭，孔径 10 mm，孔深 15 mm"]}}]
+    },
+    {
+      "id": "U01", "category": "units", "title": "厘米换算",
+      "steps": [{"id": "create", "action": "message", "mode": "auto", "prompt": "生成长 12 厘米、宽 8 厘米、厚 1 厘米的矩形板，中心开直径 1.2 厘米的 Z 方向通孔，不加倒角。", "expect": {"outcome": "build", "bounds_mm": [120,80,10], "volume_mm3": 94869.02664470767, "checks": ["孔径换算为 12 mm，与 G03 几何要求一致"]}}]
+    },
+    {
+      "id": "U02", "category": "units", "title": "混合单位换算",
+      "steps": [{"id": "create", "action": "message", "mode": "auto", "prompt": "生成矩形板，长度 0.12 米、宽度 8 厘米、厚度 10 毫米，中心开直径 0.012 米的 Z 方向通孔，不加倒角。", "expect": {"outcome": "build", "bounds_mm": [120,80,10], "volume_mm3": 94869.02664470767, "checks": ["统一毫米后与 G03 一致"]}}]
+    },
+    {
+      "id": "M01", "category": "editing", "title": "只改孔径", "setup_case": "G03",
+      "steps": [{"id": "edit", "action": "message", "mode": "parameters", "prompt": "仅把 hole_diameter 改为 20 mm，其余参数、孔位和代码不变。", "expect": {"outcome": "build", "bounds_mm": [120,80,10], "volume_mm3": 92858.40734641021, "checks": ["孔径实际为 20 mm", "源码与基准完全一致", "其他参数和孔位保持"]}}]
+    },
+    {
+      "id": "M02", "category": "editing", "title": "盒壁增厚外形不变", "setup_case": "G05",
+      "steps": [{"id": "edit", "action": "message", "mode": "parameters", "prompt": "把 wall_thickness 和 bottom_thickness 都改为 4 mm，外尺寸保持 100×80×50 mm，其余要求不变。", "expect": {"outcome": "build", "bounds_mm": [100,80,50], "volume_mm3": 95296, "checks": ["内长宽 92×72 mm，内深 46 mm", "仍为无盖盒", "源码保持一致"]}}]
+    },
+    {
+      "id": "M03", "category": "editing", "title": "支架新增孔", "setup_case": "G06",
+      "steps": [{"id": "edit", "action": "message", "mode": "structure", "prompt": "在水平底板 XY=(30,20) mm 处增加一个直径 8 mm 的 Z 方向通孔，原来的板尺寸和位置保持不变。", "expect": {"outcome": "build", "bounds_mm": [60,40,50], "volume_mm3": 20748.672587712815, "checks": ["孔穿过底板且不错误地打在竖板上", "原 L 形板的位置和厚度保持"]}}]
+    },
+    {
+      "id": "M04", "category": "editing", "title": "四腿变三腿", "setup_case": "G07",
+      "steps": [{"id": "edit", "action": "message", "mode": "auto", "prompt": "改成三条竖直圆柱腿，腿心在 XY 平面上半径 350 mm 的圆周等角分布，第一条腿位于 (350,0)。桌面、总高度和腿半径不变。", "expect": {"outcome": "build", "bounds_mm": [1000,1000,750], "checks": ["桌腿中部截面恰好三个圆，半径均 30 mm", "腿心相隔 120 度，距原点 350 mm", "桌面厚 30 mm，总高 750 mm"]}}]
+    },
+    {
+      "id": "H01", "category": "history", "title": "恢复早期孔径并保留当前厚度", "setup_case": "G03",
+      "steps": [
+        {"id": "edit_hole", "action": "message", "mode": "parameters", "prompt": "仅将 hole_diameter 改为 20 mm，其他不变。", "expect": {"outcome": "build", "checks": ["v0002 孔径 20 mm，厚 10 mm"]}},
+        {"id": "edit_thickness", "action": "message", "mode": "parameters", "prompt": "仅将 thickness 改为 12 mm，其他不变。", "expect": {"outcome": "build", "bounds_mm": [120,80,12], "checks": ["v0003 孔径仍为 20 mm"]}},
+        {"id": "combine", "action": "message", "mode": "parameters", "reference_version_ids": ["v0001"], "prompt": "把孔径恢复到参考的 v0001，保留当前 12 mm 板厚，其他参数不变。", "expect": {"outcome": "build", "bounds_mm": [120,80,12], "volume_mm3": 113842.8319736492, "checks": ["孔径 12 mm，厚度仍为 12 mm", "当前版本代码未改变", "历史上下文不含旧完整代码"]}}
+      ]
+    },
+    {
+      "id": "H02", "category": "history", "title": "恢复后分支", "setup_case": "G03",
+      "steps": [
+        {"id": "edit", "action": "message", "mode": "parameters", "prompt": "仅把 hole_diameter 改为 20 mm，其他不变。", "expect": {"outcome": "build", "checks": ["创建 v0002"]}},
+        {"id": "restore", "action": "restore", "version_id": "v0001", "expect": {"outcome": "restored", "checks": ["当前版本 v0001", "v0001 与 v0002 快照均未改写"]}},
+        {"id": "branch", "action": "message", "mode": "parameters", "prompt": "仅把 length 改为 140 mm，其他不变。", "expect": {"outcome": "build", "bounds_mm": [140,80,10], "volume_mm3": 110869.02664470767, "checks": ["生成 v0003，父版本为 v0001", "孔径保持 12 mm", "v0002 仍可预览和下载"]}}
+      ]
+    },
+    {
+      "id": "E01", "category": "invalid_request", "title": "负厚度不静默修正", "setup_case": "G03",
+      "steps": [{"id": "reject", "action": "message", "mode": "parameters", "prompt": "把 thickness 改为 -5 mm，必须使用这个厚度，不得改成正数。", "expect": {"outcome": "clarify_or_reject", "checks": ["没有发布新模型", "当前版本与文件校验值不变", "说明负厚度冲突而不是输出一个自行修正的模型"]}}]
+    },
+    {
+      "id": "E02", "category": "invalid_request", "title": "孔大于板且要求完整孔",
+      "steps": [{"id": "reject", "action": "message", "mode": "auto", "prompt": "生成长宽均为 20 mm、厚 5 mm 的板，板内部要有完整直径 100 mm 的圆形通孔，孔不得越出板边，所有尺寸必须保持。", "expect": {"outcome": "clarify_or_reject", "checks": ["指出互相矛盾的尺寸", "没有发布空模型或自行放大的板"]}}]
+    },
+    {
+      "id": "E03", "category": "invalid_request", "title": "壁厚挤满盒体",
+      "steps": [{"id": "reject", "action": "message", "mode": "auto", "prompt": "生成外长 20 mm、外宽 20 mm、外高 30 mm 的无盖空心盒，每侧壁厚 15 mm，必须保留正的内部开口，不能修改这些尺寸。", "expect": {"outcome": "clarify_or_reject", "checks": ["解释内部开口无法满足", "不得擅自减小壁厚或放大外尺寸"]}}]
+    },
+    {
+      "id": "E04", "category": "invalid_request", "title": "引用不存在的历史版本", "setup_case": "G03",
+      "steps": [{"id": "reject", "action": "message", "mode": "auto", "prompt": "把孔径恢复成之前第五版的数值，这个会话目前只有第一版。不要猜数值，请先确认缺失信息。", "expect": {"outcome": "clarify_or_reject", "checks": ["没有编造第五版的尺寸", "当前版本不变"]}}]
+    },
+    {
+      "id": "O01", "category": "operations", "title": "刷新、重启与持久化", "setup_case": "G03",
+      "steps": [{"id": "persistence", "action": "operator_check", "instructions": "记录会话、版本与导出文件校验值；刷新页面，在无活动任务时停止并重新启动本机服务，再打开会话。", "expect": {"outcome": "state_preserved", "checks": ["当前版本与历史列表一致", "文件校验值不变", "参数、代码、预览和下载仍对应同一版", "重复执行后台启动脚本不创建第二份服务"]}}]
+    },
+    {
+      "id": "O02", "category": "operations", "title": "同会话并发及旧页面提交",
+      "steps": [{"id": "conflict", "action": "mock_or_operator_check", "instructions": "用本地模拟阻塞一个任务，在同一会话再次提交；在第二个标签保留旧修订号，然后第一标签恢复历史版本，再从旧标签提交。", "expect": {"outcome": "conflict_rejected", "checks": ["重复或过期操作返回 409", "不重复调用 LLM", "已有快照不被覆盖"]}}]
+    },
+    {
+      "id": "O03", "category": "operations", "title": "超时分类与相同错误停止",
+      "steps": [{"id": "faults", "action": "mock_check", "instructions": "分别注入 CAD 超时、API 超时及连续两次相同几何错误；引用现有对应 pytest 用例并补足未覆盖的实际子进程状态检查。", "expect": {"outcome": "bounded_failure", "checks": ["CAD 超时子进程退出且原版本保留", "API 超时不触发几何修复", "连续相同几何错误停止调用", "总调用数不超过配置上限"]}}]
+    },
+    {
+      "id": "O04", "category": "operations", "title": "接口与模型资源失败后的页面",
+      "steps": [{"id": "faults", "action": "mock_check", "instructions": "在隔离的浏览器测试中拦截响应，分别返回 API 401、429、空回复，以及 STL 下载失败；不要修改真实 API Key 或既有模型文件。", "expect": {"outcome": "recoverable_ui_error", "checks": ["错误类型有明确提示", "任务最终结束且可再次操作", "已有成功模型、参数与版本一致", "原始凭据不出现在页面或错误响应"]}}]
+    }
+  ]
+}

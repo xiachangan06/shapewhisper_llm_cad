@@ -1,0 +1,1 @@
+case_id,repetition,step_id,session_id,job_id,version_id,expected_outcome,execution_result,requirements_result,version_ui_result,first_attempt_success,final_success,call_count,attempt_count,total_tokens,wall_seconds,error_category,measurements,evidence_path,notes

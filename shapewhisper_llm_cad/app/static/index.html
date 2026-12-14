@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>形语 CAD 2 · 三维设计工作台</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%232b6867'/%3E%3Cpath d='m20 8 12 7v13l-12 7-12-7V15Zm0 0v14m-12-7 12 7 12-7M20 22v13' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/lab.css" media="all" id="lab-css">
+  <link rel="stylesheet" href="/static/process.css">
+  <script type="importmap">{"imports":{"three":"/static/vendor/three.module.js"}}</script>
+  <script type="module" src="/static/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="形语 CAD 首页"><span class="brand-mark">形</span><span>形语 <small>CAD STUDIO 2</small></span></a>
+    <div class="project-controls"><label for="sessions" class="sr-only">选择设计</label><select id="sessions"><option>正在读取设计…</option></select><button id="new-session" class="button quiet">＋ 新建设计</button></div>
+    <div class="connection" id="connection"><span class="dot"></span><span id="connection-label">连接本机服务…</span><button type="button" id="check-model" class="button">检测连接</button></div>
+  </header>
+  <main class="workspace">
+    <aside class="conversation panel">
+      <div class="panel-heading"><div><span class="eyebrow">DESIGN ASSISTANT</span><h1>用语言，塑造想法。</h1></div><span class="live-label">对话建模</span></div>
+      <div id="messages" class="messages" aria-live="polite"></div>
+      <div class="composer">
+        <div class="mode-row"><label for="mode">修改方式</label><select id="mode"><option value="auto">智能选择</option><option value="parameters">仅调整参数</option><option value="structure">允许修改结构</option></select></div>
+        <details id="reference-panel" hidden><summary>参考历史版本 <span id="reference-count"></span></summary><div id="references" class="references"></div></details>
+        <label for="prompt" class="sr-only">描述建模或修改需求</label>
+        <textarea id="prompt" rows="4" maxlength="12000" placeholder="例如：生成一块 120 × 80 × 10 mm 的板，中心开一个直径 12 mm 的通孔。"></textarea>
+        <div class="compose-bottom"><span>Ctrl + Enter 提交</span><button id="send" class="button primary">生成模型 <span aria-hidden="true">↗</span></button></div>
+        <div id="request-error" class="inline-error" role="alert" hidden></div>
+      </div>
+    </aside>
+    <section class="viewport" aria-label="三维模型预览">
+      <div class="viewport-top"><div class="model-heading"><span class="eyebrow">MODEL VIEWPORT</span><h2 id="model-title">设计空间</h2></div><span id="version-badge" class="badge">等待模型</span></div>
+      <nav id="tools" aria-label="图形工具">
+<button data-tool="mesh" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 2 8v9l10 5 10-5V8L12 2Zm0 20V13L2 8m10 5 10-5M7 5l10 5v9M7 19v-9l10-5"/></svg>网格</button>
+<button data-tool="light" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 0v20m0-16 4-2m-4 7 8-5m-8 10 9-6m-9 11 9-6"/></svg>着色</button>
+<button data-tool="view" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>视图</button>
+<button data-tool="cut" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 10l10-5 10 5-10 5-10-5ZM2 15l10 5 10-5M12 2v5m0 6v9"/></svg>剖切</button>
+<button data-tool="measure" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 15 15 3l6 6L9 21l-6-6Zm4-4 3 3m0-6 2 2m1-5 3 3"/></svg>测量</button>
+<button data-tool="compare" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 4H3v16h7m4 0h7V4h-7M12 2v20M6 10l2 2-2 2m12-4-2 2 2 2"/></svg>对比</button>
+      </nav>
+      <div id="canvas-host">
+        <div id="quad-labels" hidden><span>自由视角</span><span>正视 · XZ</span><span>俯视 · XY</span><span>右视 · YZ</span></div>
+        <svg id="markers" width="100%" height="100%" aria-hidden="true"></svg>
+      </div>
+      <div id="view-notice" role="status" hidden></div>
+      <div id="mode-hint" hidden></div>
+      <div id="empty-view" class="empty-view"><div class="empty-icon" aria-hidden="true">◇</div><h2>从一个想法开始</h2><p>描述形状与尺寸，让你的设计出现在这里。</p><span>毫米精度 · 参数化建模 · 可追溯版本</span></div>
+      <div id="viewer-error" class="viewer-error" role="alert" hidden></div>
+      <div id="task-status" class="task-status" role="status" hidden><span class="spinner"></span><div><strong id="task-label">正在处理</strong><small id="task-detail"></small></div></div>
+      <div id="historical-banner" class="historical-banner" hidden><span>正在查看历史快照</span><button id="restore" class="button">恢复此版本</button></div>
+      <div class="viewport-bottom"><span class="axis-note"><i class="axis-z"></i>Z 轴向上 <span class="separator">/</span> 单位 mm</span><div class="view-actions"><button id="wireframe" class="button icon-button" aria-pressed="false" title="切换线框">线框</button><button id="reset-view" class="button icon-button" title="居中并复位视角">⌖ 复位视角</button></div></div>
+      <div class="mouse-hint">左键旋转 · 滚轮缩放 · 右键平移</div>
+    </section>
+    <aside class="inspector panel">
+      <div class="inspector-heading"><span class="eyebrow">DESIGN DETAILS</span><h2>模型详情</h2></div>
+      <div class="tabs" role="tablist" aria-label="模型详情分类">
+        <button role="tab" id="tab-graphics" aria-selected="false" aria-controls="graphics-panel" data-tab="graphics">图形</button>
+        <button role="tab" id="tab-process" aria-selected="false" aria-controls="process-panel" data-tab="process">方案</button>
+        <button role="tab" id="tab-parameters" aria-selected="true" aria-controls="parameters-panel" data-tab="parameters">参数</button>
+        <button role="tab" id="tab-code" aria-selected="false" aria-controls="code-panel" data-tab="code">代码</button>
+        <button role="tab" id="tab-history" aria-selected="false" aria-controls="history-panel" data-tab="history">版本 <span id="version-count">0</span></button>
+      </div>
+      <section id="process-panel" class="tab-panel" role="tabpanel" aria-labelledby="tab-process" hidden>
+        <label class="sr-only" for="process-job">查看建模任务</label>
+        <select id="process-job"></select>
+        <div id="process-report"></div>
+      </section>
+      <section id="parameters-panel" class="tab-panel" role="tabpanel" aria-labelledby="tab-parameters"><p id="model-summary" class="model-summary">模型生成后，可在这里查看参数与几何信息。</p><div id="parameters"></div><div id="geometry" class="geometry"></div><div id="constraints" class="constraints"></div></section>
+      <section id="code-panel" class="tab-panel code-panel" role="tabpanel" aria-labelledby="tab-code" hidden><div class="code-bar"><span>model.py</span><button id="copy-code" class="text-button" disabled>复制代码</button></div><pre><code id="code"># 生成模型后显示参数化代码</code></pre></section>
+      <section id="history-panel" class="tab-panel" role="tabpanel" aria-labelledby="tab-history" hidden><p class="hint">查看历史快照，或恢复后继续修改。</p><div id="history"></div></section>
+<section id="graphics-panel" class="tab-panel" role="tabpanel" aria-labelledby="tab-graphics" hidden>
+  <p id="graphics-empty" class="hint">打开一个模型即可启用图形工具。</p>
+  <div id="graphics-controls" hidden>
+    <section data-pane="mesh">
+      <h3>网格精度</h3>
+      <label class="pair" for="quality">角度容差 <output id="angle">0.1 rad</output></label>
+      <input id="quality" type="range" min="0" max="5" step="1" value="3">
+      <div class="pair muted"><span>粗略</span><button id="quality-reset" class="text-button">默认精度</button><span>精细</span></div>
+      <dl id="stats" class="numbers"></dl>
+      <a id="mesh-link" class="lab-button" download>下载此精度 STL</a>
+      <p class="hint">从 STEP 重新剖分。体积差为网格减去 CAD 实体，精度仅影响预览和上方的 STL 下载。</p>
+    </section>
+    <section data-pane="light" hidden>
+      <h3>表面着色</h3>
+      <label for="shader">着色模型</label>
+      <select id="shader"><option value="pbr">物理材质 · PBR</option><option value="lambert">漫反射 · Lambert</option><option value="blinn">高光 · Blinn-Phong</option><option value="normals">法线颜色 · Normal RGB</option></select>
+      <div id="lighting">
+        <label class="pair">光源方位 <output id="azimuth-out"></output></label>
+        <input aria-label="光源方位" id="azimuth" type="range" min="-180" max="180" value="-50">
+        <label class="pair">光照强度 <output id="intensity-out"></output></label>
+        <input aria-label="光照强度" id="intensity" type="range" min="0" max="4" step="0.1" value="3">
+        <div id="shine" hidden>
+          <label class="pair">高光指数 <output id="power-out"></output></label>
+          <input id="power" aria-label="高光指数" type="range" min="2" max="128" value="32">
+        </div>
+      </div>
+      <label class="check"><input type="checkbox" id="vectors">绘制面法线</label>
+      <p id="shader-hint" class="hint"></p>
+    </section>
+    <section data-pane="view" hidden>
+      <h3>投影与视图</h3>
+      <div class="seg" id="projection">
+        <button data-proj="perspective" aria-pressed="true">透视</button><button data-proj="orthographic" aria-pressed="false">正交</button>
+      </div>
+      <div class="views">
+        <button data-view="iso">轴测方向</button><button data-view="front">正视 · XZ</button>
+        <button data-view="top">俯视 · XY</button><button data-view="right">右视 · YZ</button>
+      </div>
+      <button class="lab-button" id="multi" aria-pressed="false">三视图 + 自由视角</button>
+      <p class="hint">标准视图使用正交投影。四格模式中左上角可旋转缩放，其他三格方向固定。</p>
+    </section>
+    <section data-pane="cut" hidden>
+      <h3>动态剖切</h3>
+      <label class="check"><input type="checkbox" id="cut-enable">启用剖切</label>
+      <div class="seg" id="axes">
+        <button data-axis="x">X</button><button data-axis="y" aria-pressed="true">Y</button><button data-axis="z">Z</button>
+      </div>
+      <label class="pair" for="slice">剖面位置 <output id="cut-pos"></output></label>
+      <input id="slice" type="range" min="1" max="999" value="500">
+      <div class="pair"><button id="midpoint" class="text-button">回到中面</button><button id="flip" class="text-button">翻转保留侧</button></div>
+      <label class="check"><input type="checkbox" checked id="cap">填充截面</label>
+      <p class="hint" id="slice-info"></p>
+    </section>
+    <section data-pane="measure" hidden>
+      <h3>两点测量</h3>
+      <label class="check"><input type="checkbox" id="measure-enable">拾取表面点</label>
+      <label class="check"><input type="checkbox" id="snap" checked>吸附到附近顶点</label>
+      <div class="reading" id="length">— mm</div>
+      <dl class="numbers" id="points"></dl>
+      <button id="clear-measure" class="lab-button">清除测量</button>
+      <p class="hint">单击两点测量空间直线距离，第三次单击重新选点。吸附范围为命中三角形顶点附近 14 像素。结果基于当前网格。</p>
+    </section>
+    <section data-pane="compare" hidden>
+      <h3>版本差异</h3>
+      <p id="compare-empty" class="hint">同一设计需要两个成功版本。可以选择已有的带孔板设计。</p>
+      <div id="compare-setup">
+        <label for="baseline">基准版本</label>
+        <select id="baseline"></select>
+        <p id="direction"></p>
+        <button class="lab-button" id="diff" aria-pressed="false">计算差异</button>
+        <div id="regions" hidden>
+          <dl class="numbers" id="volumes"></dl>
+          <label class="check"><input type="checkbox" id="only-changes">仅显示变化区域</label>
+        </div>
+        <p class="hint">比较两个 STEP 的材料变化。共有部分半透明显示。比较期间使用独立网格，退出后恢复原显示。</p>
+      </div>
+    </section>
+  </div>
+</section>
+      <div class="export-panel"><div class="export-label">导出原始快照</div><div id="downloads" class="downloads"><span class="hint">模型就绪后可下载</span></div></div>
+    </aside>
+  </main>
+  <footer class="statusbar"><span><span class="tiny-dot"></span> 本机工作空间</span><span id="footer-status">模型与版本保存在本机</span><span>形语 · CAD 2.0</span></footer>
+</body>
+</html>
